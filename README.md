@@ -4,6 +4,15 @@
 
 Zero-driver macOS LAN lighting CLI and stdio MCP server that discovers and controls Art-Net 4 (UDP `6454`) and ANSI E1.31 sACN (UDP `5568`) fixtures with CIE Planckian/`duv` color science, Lee/Rosco gel presets, multi-universe atomic scenes, pre-write snapshots, and 15-second auto-revert — in one **771 KB** zero-dependency native binary.
 
+## Try Free Without Lighting Hardware
+
+```bash
+brew install raydeoliveira/tap/luxdmx
+luxdmx solve --gel L201 --dim 80 --fixture aputure-600c-rgbww --json
+```
+
+Computes deterministic CIE xy / DMX slot values for Lee 201 (`CT Blue`) at 80% intensity on an Aputure 600c RGBWW fixture locally with zero UDP packets sent.
+
 ## Measured Footprint
 
 Measured on Apple Silicon (`arm64-apple-macos14.0`, Swift 6.4.2):
