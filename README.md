@@ -2,7 +2,7 @@
 
 > **Product Hub:** [raymonddeoliveira.com/software#luxdmx](https://www.raymonddeoliveira.com/software#luxdmx) · **Buy LuxDMX Pro ($29):** [Polar Checkout](https://buy.polar.sh/polar_cl_Gk5jd6VHJSUwKgvf186L8EyTDH8s4OsNmQOvG491AaB) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/luxdmx) · **Official MCP Registry:** [io.github.raydeoliveira/luxdmx](https://registry.modelcontextprotocol.io/v0.1/servers?search=raydeoliveira/luxdmx) · **Free Core:** `brew tap raydeoliveira/tap && brew install luxdmx`
 
-Zero-driver macOS LAN lighting CLI and stdio MCP server that discovers and controls Art-Net 4 (UDP `6454`) and ANSI E1.31 sACN (UDP `5568`) fixtures with CIE Planckian/`duv` color science, Lee/Rosco gel presets, multi-universe atomic scenes, pre-write snapshots, and 15-second auto-revert — in one **771 KB** zero-dependency native binary.
+Zero-driver macOS LAN lighting CLI and stdio MCP server that discovers and controls Art-Net 4 (UDP `6454`) and ANSI E1.31 sACN (UDP `5568`) fixtures with CIE Planckian/`duv` color science, Lee/Rosco gel presets, multi-universe scenes, pre-write snapshots, keep-alive during a 15-second confirm window, and auto-revert — in one **1,014 KB** zero-dependency native binary.
 
 ## Try Free Without Lighting Hardware
 
@@ -19,11 +19,11 @@ Measured on Apple Silicon (`arm64-apple-macos14.0`, Swift 6.4.2):
 
 | Metric | Measured Value |
 |---|---|
-| Stripped binary (`arm64`) | `789,360 bytes` (`771 KB`) |
-| Compressed release tarball | `307,948 bytes` (`301 KB`, binary + docs + MCP manifest) |
-| External runtime dependencies | `0` (Swift stdlib, Foundation, Darwin BSD sockets) |
-| `--version` latency (15 subprocess runs) | `8.26 ms` median (`6.80–10.74 ms`) |
-| Automated test suite (22 tests, 5 suites) | `3.18 s` (includes live UDP loopback, PTY `SIGINT`, Polar HTTP, MCP stdio) |
+| Stripped binary (`arm64`, commercial) | `1,038,512 bytes` (`1,014 KB`; 0.1.0 was `789,360 bytes`) |
+| Compressed release tarball | `407,337 bytes` (`398 KB`, binary + docs + MCP manifest) |
+| External runtime dependencies | `0` (Swift stdlib, Foundation, CryptoKit, Darwin BSD sockets; all ship with macOS) |
+| `--version` latency (3 rounds of 15 subprocess runs, host at load average 81–89 from parallel builds) | median `8.00`, `7.37` and `8.18 ms` per round (0.1.0 in the same interleaved rounds: `7.69`, `7.31`, `7.68 ms`) |
+| Automated test suite (68 tests, 12 XCTest classes) | `10.79 s` commercial, `9.25 s` OSS, `8.98 s` commercial with outbound traffic denied except loopback (same host load; includes UDP loopback, PTY `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT`, stubbed Polar HTTP, MCP stdio) |
 
 ## What It Does / What It Does Not Do
 
@@ -35,17 +35,17 @@ Measured on Apple Silicon (`arm64-apple-macos14.0`, Swift 6.4.2):
 | `apply`: raw `--channels` or 2ch `--cct`/`--dim` single-universe output with snapshot | Included | Free |
 | `apply --dry-run` & `scene --dry-run` previews (zero UDP packets, zero state writes) | Included | Free |
 | `watch`: bounded passive DMX frame & channel delta capture | Included | Free |
-| `restore`: atomic 512-byte snapshot replay + E1.31 `Stream_Terminated` (`0x40`) | Included | Free |
-| Read-only & dry-run stdio MCP tools (`luxdmx mcp`) | Included | Free |
+| `restore`: 512-byte snapshot replay on the snapshot's interface + E1.31 `Stream_Terminated` (`0x40`) | Included | Free |
+| Read-only & dry-run stdio MCP tools (`luxdmx mcp`), plus live raw-channel `apply_dmx` and `restore_universe` with `confirm: true` | Included | Free |
 | Live `apply` with `--gel`, `--duv` tint, or multi-emitter `--fixture` (RGB/RGBW/RGBWW/RGBMA/CCT-Tint) | Included | Pro ($29) |
-| Live multi-universe atomic `scene --file` execution with pre-flight conflict check & rollback | Included | Pro ($29) |
+| Live multi-universe `scene --file`: every cue validated and sniffed first, then sent one after another, all rolled back together | Included | Pro ($29) |
 | Pro MCP write tools (`apply_dmx` with gels/fixtures, live `apply_scene`) | Included | Pro ($29) |
 
 **Explicit Non-Goals & Current Verification Limits:**
 - **macOS Apple Silicon (`arm64`, macOS 14+) release binaries.** Zero kernel extensions, DriverKit drivers, `libusb`, or FTDI USB-serial bridges.
 - **No BLE mesh or proprietary HTTP bridges** (no Sidus Mesh BLE, Hue, or Elgato HTTP APIs; fixtures must speak Art-Net 4 or E1.31 sACN over LAN/Wi-Fi).
-- **No GUI timeline editor or 44 Hz continuous chase daemon** in v0.1.0; no `ArtAddress`/`ArtIpProg`/RDM node config flashing.
-- **Hardware testing disclosure:** Darwin POSIX UDP multi-interface probing (`en0`, `lo0`), `ArtPoll`/`ArtPollReply` discovery, `ArtDmx` & `E1.31` slot delivery and flags (`Preview_Data 0x80`, `Stream_Terminated 0x40`), PTY `kill(SIGINT)` restore, atomic `fsync`+`rename` symlink-safe snapshots, loopback HTTP Polar.sh licensing, and `luxdmx mcp` stdio JSON-RPC 2.0 are all verified by automated tests. Physical third-party Art-Net/sACN fixtures have **not** yet been attached to this host — test live universes with `--dry-run` and `probe` first.
+- **No GUI timeline editor or 44 Hz continuous chase daemon** in v0.2.0 (`--hold` re-sends a static look; it does not fade or chase); no `ArtAddress`/`ArtIpProg`/RDM node config flashing.
+- **Hardware testing disclosure:** Darwin POSIX UDP on `lo0`, `ArtPoll`/`ArtPollReply` discovery (including a node answering with two BindIndex replies), `ArtDmx` & `E1.31` slot delivery and flags (`Preview_Data 0x80`, `Stream_Terminated 0x40`), keep-alive packets and rising sequence numbers on the wire, PTY `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT` and Ctrl-D rollback, atomic `fsync`+`rename` symlink-safe state files, Polar.sh licensing against a stub and a loopback HTTP server, and `luxdmx mcp` stdio JSON-RPC 2.0 are verified by automated tests on loopback only. Broadcast and multicast socket options are covered by a unit test, not by transmitting on a LAN. Physical third-party Art-Net/sACN fixtures have **not** been attached to this host — test live universes with `--dry-run` and `probe` first.
 
 ## Install & Uninstall
 
@@ -58,9 +58,9 @@ luxdmx --version
 
 ### From Release Tarball
 ```bash
-tar -xzf luxdmx-0.1.0-macos-arm64.tar.gz
+tar -xzf luxdmx-0.2.0-macos-arm64.tar.gz
 shasum -a 256 -c SHA256SUMS.txt
-install -m 755 luxdmx-0.1.0-macos-arm64/luxdmx /usr/local/bin/luxdmx
+install -m 755 luxdmx-0.2.0-macos-arm64/luxdmx /usr/local/bin/luxdmx
 luxdmx --version
 ```
 
@@ -70,7 +70,7 @@ luxdmx --version
 swift build -c release
 swift test
 
-# Open-Source Edition build (all features unlocked offline, zero network calls):
+# Open-Source Edition build (all features unlocked, no license code, no network calls):
 LUXDMX_EDITION=oss swift build -c release
 LUXDMX_EDITION=oss swift test
 ```
@@ -78,7 +78,7 @@ LUXDMX_EDITION=oss swift test
 ### Uninstall
 ```bash
 rm -f /usr/local/bin/luxdmx
-rm -rf ~/.config/luxdmx ~/.local/state/luxdmx
+rm -rf ~/.config/luxdmx ~/.local/state/luxdmx   # or $XDG_CONFIG_HOME/luxdmx and $XDG_STATE_HOME/luxdmx
 ```
 
 ## Quick Start
@@ -98,7 +98,11 @@ luxdmx solve --gel L201 --dim 80 --fixture aputure-600c-rgbww --json
 ```
 Real output:
 ```json
-{"command":"solve","data":{"cct_k":5700,"dim_percent":80,"duv":0,"fixture_id":"aputure-600c-rgbww","fixture_mode":"rgbww","gel_code":"L201","linear_rgb":{"b":1,"g":0.78,"r":0.56},"start_channel":1,"updates":[{"channel":1,"value":0},{"channel":2,"value":45},{"channel":3,"value":90},{"channel":4,"value":24},{"channel":5,"value":90}]},"error":null,"ok":true,"schema_version":1}
+{"command":"solve","data":{"cct_k":5700,"dim_percent":80,"duv":0,"fixture_id":"aputure-600c-rgbww","fixture_mode":"rgbww","gel_code":"L201","linear_rgb":{"b":0.8038698908154983,"g":0.8704427568978101,"r":1},"start_channel":1,"updates":[{"channel":1,"value":40},{"channel":2,"value":14},{"channel":3,"value":0},{"channel":4,"value":35},{"channel":5,"value":129}]},"error":null,"ok":true,"schema_version":1}
+```
+Correction gels (CTB, CTO, Plus/Minus Green) output the Planckian white at the `cct_k`/`duv` they report. Colour gels such as `R26` report `"cct_k":null` and need an RGB-capable fixture:
+```json
+{"command":"solve","data":{"cct_k":null,"dim_percent":80,"duv":null,"fixture_id":"generic-rgb-3ch","fixture_mode":"rgb","gel_code":"R26","linear_rgb":{"b":0.06,"g":0.08,"r":1},"start_channel":1,"updates":[{"channel":1,"value":204},{"channel":2,"value":16},{"channel":3,"value":12}]},"error":null,"ok":true,"schema_version":1}
 ```
 
 ### 3. Dry-Run Preview, Live Apply, Multi-Universe Scene & MCP
@@ -113,16 +117,19 @@ npx skills add raydeoliveira/luxdmx
 # Preview slot diff without sending packets or touching snapshots (Free):
 luxdmx apply --proto sacn --universe 1 --cct 4600 --dim 50 --dry-run --json
 
-# Live single-universe write with 15s interactive confirmation watchdog (Free):
+# Live single-universe write; the look is re-sent while the 15 s [Y/n] prompt waits, then kept or reverted (Free):
 luxdmx apply --proto sacn --universe 1 --channels 1=255,2=128 --confirm-timeout 15 --json
 
-# Instant snapshot replay + E1.31 Stream_Terminated cleanup (Free):
+# Non-interactive write that keeps the look alive for 60 s (no auto-revert with --yes):
+luxdmx apply --proto sacn --universe 1 --channels 1=255,2=128 --yes --hold 60 --json
+
+# Snapshot replay + E1.31 Stream_Terminated cleanup, on the interface the snapshot was taken on (Free):
 luxdmx restore --universe 0 --terminate-sacn --json
 
-# Activate Pro license via Polar.sh (validates once, 14-day offline grace, zero telemetry):
+# Activate Pro license via Polar.sh (see "Network use" below):
 luxdmx license activate --key <YOUR_POLAR_KEY>
 
-# Run multi-universe atomic scene (Pro):
+# Run a multi-universe scene (Pro):
 luxdmx scene --file scene.json --yes --json
 
 # Start stdio JSON-RPC 2.0 MCP server for Claude Code, Codex, Cursor, or Antigravity:
@@ -131,13 +138,14 @@ luxdmx mcp
 
 ## Safety & Rollback
 
-Every DMX mutation enforces the 6-stage hardware safety chain:
-1. **Non-TTY Fail-Closed**: Refuses live output when stdin is non-interactive unless `--yes` or `--dry-run` is explicitly passed (exit `2`).
-2. **Pre-Write Sniff & Priority Protection**: Listens (`--sniff-ms 250`) for active frames; higher-priority remote sACN sources block the write cleanly (exit `3`, `SACN_PRIORITY_CONFLICT`).
-3. **Dry-Run Zero-Packet Invariant**: `--dry-run` outputs exact per-slot diffs while sending `0` UDP packets and leaving disk state untouched.
-4. **Symlink-Safe Atomic Snapshots**: Rejects symlinks via `lstat` (exit `4`) and writes 512-byte baseline slots using `O_EXCL | O_NOFOLLOW`, `0600` mode, `fsync`, and `rename` to `$XDG_STATE_HOME/luxdmx/snapshots/u<N>.json`.
-5. **Timed & Signal-Safe Auto-Revert**: Waits `--confirm-timeout` seconds (default `15s`); timeout, decline, or `SIGINT`/`SIGTERM` (`Ctrl-C`) replays the baseline frame plus 3 E1.31 `Stream_Terminated` (`0x40`) frames.
-6. **Deterministic Manual Restore**: `luxdmx restore` replays saved snapshots and sends E1.31 termination on demand.
+`apply` and `scene` run this chain. `--yes` (and MCP `confirm: true`) skips the confirm window, so there is no auto-revert; `restore` replays snapshots with no confirm window.
+1. **Non-TTY Fail-Closed**: Refuses live output when stdin is non-interactive unless `--yes` or `--dry-run` is explicitly passed (exit `2`). `--target` must be a dotted-quad IPv4 address (exit `2`), checked before anything is written.
+2. **Pre-Write Sniff & Priority Protection**: Listens for live frames (default `1100 ms` for sACN, `250 ms` for Art-Net; `--sniff-ms` overrides) and reports every source seen (`sources_seen`). A foreign sACN source with a higher priority blocks the write (exit `3`, `SACN_PRIORITY_CONFLICT`); a stream carrying this install's own CID does not.
+3. **Baseline**: The sniffed look if a live stream was seen, else the last frame this state directory sent on the universe, else all zero. JSON output names it in `baseline_source` (`sniffed`, `last_sent`, `assumed_zero`), so consecutive applies merge instead of blanking the other channels.
+4. **Dry-Run Zero-Packet Invariant**: `--dry-run` outputs exact per-slot diffs while sending `0` UDP packets and leaving disk state untouched.
+5. **Symlink-Safe State Directory**: Rejects symlinks via `lstat` (exit `4`) and writes with `O_EXCL | O_NOFOLLOW`, `0600` mode, `fsync`, and `rename` into `$XDG_STATE_HOME/luxdmx/snapshots/` (default `~/.local/state/luxdmx/snapshots/`): the pre-apply snapshot `u<N>.json`, the last-sent frame and sequence counters `tx-u<N>.json`, and the random sACN source CID `source-cid.json`.
+6. **Keep-Alive, Timed & Signal-Safe Auto-Revert**: While the `[Y/n]` prompt waits (`--confirm-timeout`, default `15 s`) the look is re-sent every `900 ms` (sACN) or `2 s` (Art-Net) with rising sequence numbers. Timeout, `n`, end of input (Ctrl-D), or `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT` (a `SIGHUP` already ignored via `nohup` stays ignored) re-sends the baseline frame (sACN: plus 3 `Stream_Terminated` (`0x40`) frames). `reverted` is `true` only if every rollback packet was sent.
+7. **Manual Restore**: `luxdmx restore` replays saved snapshots on the interface each was captured on (`--iface` overrides), skips and lists unreadable files, and sends E1.31 termination on demand.
 
 ## Exit Codes & CLI Contract
 
@@ -151,11 +159,20 @@ Every command accepts `--json` (before or after the subcommand) and emits `{"sch
 | `3` | No reachable interface, sACN priority conflict, or missing snapshot |
 | `4` | Local Network permission denied (`EACCES`/`EPERM`) or symlink rejected |
 | `5` | Pro license required or invalid/expired Polar.sh key (omitted in `LUXDMX_EDITION=oss`) |
-| `130` | Interrupted by `SIGINT`/`SIGTERM` after automatic baseline restore |
+| `130` | Interrupted by `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT`. `error.code` is `INTERRUPTED_AFTER_ROLLBACK` when the baseline was re-sent, `INTERRUPTED` when it was not (for example during `--hold`, which leaves the look in place) |
+
+## Network Use (Commercial Edition)
+
+LuxDMX sends no usage telemetry. The only traffic that leaves the LAN is the Pro license check to `api.polar.sh`:
+- `license activate` sends the key, the organization id and the label `luxdmx-macos` (not the computer name). Re-activating the same key re-validates the existing activation instead of using another seat; activating a different key releases the old one first.
+- When the last successful check is more than 24 hours old, the next Pro check (a live Pro feature, `license status`, or MCP `license_status`) re-validates the cached key, sending the key, the activation id and the organization id. While Polar.sh is unreachable, each Pro check tries again (5 s timeout).
+- If Polar.sh cannot be reached, Pro keeps working for 14 days after the last successful check. A definitive answer that the key is revoked, disabled or unknown turns Pro off and deletes the local cache.
+- The cache (`$XDG_CONFIG_HOME/luxdmx/license.json`, default `~/.config/luxdmx/license.json`) carries an HMAC tag keyed by this Mac's hardware UUID; a hand-written or copied cache gets no offline grace. This deters casual edits; it is a client-side check, not copy protection.
+- The `LUXDMX_EDITION=oss` build has no license code and makes no network calls.
 
 ## License & Support
 
-- Commercial binary distribution is licensed under [LICENSE](COMMERCIAL_LICENSE.md) (Free Core + `$29` one-time Perpetual Pro license via [Polar.sh](https://buy.polar.sh/polar_cl_Gk5jd6VHJSUwKgvf186L8EyTDH8s4OsNmQOvG491AaB), valid for up to 3 personal Macs, offline-capable with zero telemetry).
+- Commercial binary distribution is licensed under [LICENSE](COMMERCIAL_LICENSE.md) (Free Core + `$29` one-time Perpetual Pro license via [Polar.sh](https://buy.polar.sh/polar_cl_Gk5jd6VHJSUwKgvf186L8EyTDH8s4OsNmQOvG491AaB), valid for up to 3 personal Macs; works offline for up to 14 days between license checks, as described above).
 - Security & vulnerability disclosure: [SECURITY.md](SECURITY.md).
 - AI Agent integration docs: [SKILL.md](SKILL.md) and [server.json](server.json).
 

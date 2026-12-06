@@ -3,7 +3,7 @@ name: luxdmx
 description: >-
   Zero-driver macOS LAN lighting CLI and MCP server for Art-Net 4 (UDP 6454) and
   ANSI E1.31 sACN (UDP 5568) with CIE Planckian/duv color math, Lee/Rosco gel presets,
-  multi-universe atomic scenes, pre-write snapshots, and timed/signal auto-revert.
+  multi-universe scenes, pre-write snapshots, keep-alive, and timed/signal auto-revert.
   Use when discovering DMX nodes, testing fixture profiles, setting studio lighting
   safely from terminal or AI agents, or restoring prior lighting states.
 ---
@@ -29,19 +29,20 @@ luxdmx --describe
    luxdmx solve --gel L201 --dim 80 --fixture aputure-600c-rgbww --json
    luxdmx apply --proto sacn --universe 1 --cct 4600 --dim 50 --dry-run --json
    ```
-3. Apply safely with automatic pre-write snapshot and 15s auto-revert confirmation (or explicit `--yes` in automated agent calls):
+3. Apply with an automatic pre-write snapshot. Interactively, the look is re-sent while the 15 s `[Y/n]` prompt waits and is reverted unless confirmed. With `--yes` (needed in non-interactive agent calls) there is no confirm window and no auto-revert; add `--hold <s>` to keep re-sending the look for that long:
    ```bash
    luxdmx apply --proto sacn --universe 1 --channels 1=255,2=128 --confirm-timeout 15 --json
-   # Non-interactive verified write:
-   luxdmx apply --proto sacn --universe 1 --channels 1=255,2=128 --yes --json
+   # Non-interactive write, kept alive for 30 s:
+   luxdmx apply --proto sacn --universe 1 --channels 1=255,2=128 --yes --hold 30 --json
    ```
-4. Replay saved 512-byte DMX snapshots and send E1.31 `Stream_Terminated` (`0x40`) at any time (always Free):
+   Check `baseline_source` in the result: `assumed_zero` means nothing was sniffed and nothing was sent from this state dir before, so every other channel of the universe was written as 0.
+4. Replay saved 512-byte DMX snapshots (on the interface each was captured on) and send E1.31 `Stream_Terminated` (`0x40`) at any time (always Free):
    ```bash
    luxdmx restore --universe 0 --terminate-sacn --json
    ```
 
 ## Native MCP Mode
-Run `luxdmx mcp` over stdio (JSON-RPC 2.0) for `probe_lighting`, `list_fixtures`, `list_gels`, `solve_color`, `apply_dmx`, `apply_scene`, `restore_universe`, and `license_status`. Write tools default `dry_run: true` and require `confirm: true`.
+Run `luxdmx mcp` over stdio (JSON-RPC 2.0, batch requests accepted) for `probe_lighting`, `list_fixtures`, `list_gels`, `solve_color`, `apply_dmx`, `apply_scene`, `restore_universe`, and `license_status`. The three write tools (`apply_dmx`, `apply_scene`, `restore_universe`) default to `dry_run: true`; live output needs `dry_run: false` and `confirm: true` as JSON booleans (`0`/`1` are rejected). A live MCP write sends the frame once, with no hold and no auto-revert. Invalid arguments return `isError: true` with an `INVALID_USAGE` JSON body; the server keeps running.
 
 ## Exit Codes
-- `0` ok | `1` runtime/rollback | `2` usage/validation/missing `--yes` | `3` no nodes/interface, sACN priority conflict, or missing snapshot | `4` macOS Local Network permission or symlink denied | `5` Pro license required (`luxdmx license activate --key <KEY>`) | `130` interrupted (`SIGINT`/`SIGTERM`) after baseline restore
+- `0` ok | `1` runtime/rollback | `2` usage/validation/missing `--yes` | `3` no nodes/interface, sACN priority conflict, or missing snapshot | `4` macOS Local Network permission or symlink denied | `5` Pro license required (`luxdmx license activate --key <KEY>`) | `130` interrupted (`SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT`): `INTERRUPTED_AFTER_ROLLBACK` if the baseline was re-sent, `INTERRUPTED` if not
