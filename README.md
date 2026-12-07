@@ -2,7 +2,7 @@
 
 > **Product Hub:** [raymonddeoliveira.com/software#luxdmx](https://www.raymonddeoliveira.com/software#luxdmx) · **Buy LuxDMX Pro ($29):** [Polar Checkout](https://buy.polar.sh/polar_cl_Gk5jd6VHJSUwKgvf186L8EyTDH8s4OsNmQOvG491AaB) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/luxdmx) · **Official MCP Registry:** [io.github.raydeoliveira/luxdmx](https://registry.modelcontextprotocol.io/v0.1/servers?search=raydeoliveira/luxdmx) · **Free Core:** `brew install raydeoliveira/tap/luxdmx`
 
-Zero-driver macOS LAN lighting CLI and stdio MCP server that discovers and controls Art-Net 4 (UDP `6454`) and ANSI E1.31 sACN (UDP `5568`) fixtures with CIE Planckian/`duv` color science, Lee/Rosco gel presets, multi-universe scenes, pre-write snapshots, keep-alive during a 15-second confirm window, and auto-revert — in one **1,014 KB** zero-dependency native binary.
+Zero-driver LAN lighting CLI and stdio MCP server for macOS and Linux that discovers and controls Art-Net 4 (UDP `6454`) and ANSI E1.31 sACN (UDP `5568`) fixtures with CIE Planckian/`duv` color science, Lee/Rosco gel presets, multi-universe scenes, pre-write snapshots, keep-alive during a 15-second confirm window, and auto-revert — in one **1,014 KB** zero-dependency macOS binary, or a ~60 MB Linux `x86_64` build that includes the Swift runtime and needs glibc 2.35+ and libcurl 4.
 
 ## Try Free Without Lighting Hardware
 
@@ -19,11 +19,12 @@ Measured on Apple Silicon (`arm64-apple-macos14.0`, Swift 6.4.2):
 
 | Metric | Measured Value |
 |---|---|
-| Stripped binary (`arm64`, commercial) | `1,038,512 bytes` (`1,014 KB`; 0.1.0 was `789,360 bytes`) |
-| Compressed release tarball | `407,337 bytes` (`398 KB`, binary + docs + MCP manifest) |
-| External runtime dependencies | `0` (Swift stdlib, Foundation, CryptoKit, Darwin BSD sockets; all ship with macOS) |
-| `--version` latency (3 rounds of 15 subprocess runs, host at load average 81–89 from parallel builds) | median `8.00`, `7.37` and `8.18 ms` per round (0.1.0 in the same interleaved rounds: `7.69`, `7.31`, `7.68 ms`) |
-| Automated test suite (68 tests, 12 XCTest classes) | `10.79 s` commercial, `9.25 s` OSS, `8.98 s` commercial with outbound traffic denied except loopback (same host load; includes UDP loopback, PTY `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT`, stubbed Polar HTTP, MCP stdio) |
+| Stripped binary (`arm64`, commercial) | `1,038,320 bytes` (`1,014 KB`; 0.2.0 was `1,038,512 bytes`) |
+| Compressed release tarball | `408,063 bytes` (`398 KB`, binary + docs + MCP manifest) |
+| Linux `x86_64` binary (Ubuntu 22.04 CI build, Swift runtime linked in) | `59,891,448 bytes`; needs glibc 2.35+ and libcurl 4 |
+| External runtime dependencies | macOS: `0` (Swift stdlib, Foundation, CryptoKit, Darwin BSD sockets; all ship with macOS). Linux: libcurl 4 and the C/C++ runtime |
+| `--version` latency (0.2.1; 3 rounds of 15 subprocess runs at load average 10) | median `6.18`, `6.16` and `6.28 ms` per round |
+| Automated test suite (73 tests, 13 XCTest classes) | `10.32 s` commercial, `10.58 s` OSS on macOS (UDP loopback, PTY `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT`, stubbed Polar HTTP, MCP stdio); the same 73 run in Linux CI, 1 skipped there |
 
 ## What It Does / What It Does Not Do
 
@@ -42,27 +43,41 @@ Measured on Apple Silicon (`arm64-apple-macos14.0`, Swift 6.4.2):
 | Pro MCP write tools (`apply_dmx` with gels/fixtures, live `apply_scene`) | Included | Pro ($29) |
 
 **Explicit Non-Goals & Current Verification Limits:**
-- **macOS Apple Silicon (`arm64`, macOS 14+) release binaries.** Zero kernel extensions, DriverKit drivers, `libusb`, or FTDI USB-serial bridges.
+- **Release binaries for macOS Apple Silicon (`arm64`, macOS 14+) and Linux `x86_64` (glibc 2.35+).** Zero kernel extensions, DriverKit drivers, `libusb`, or FTDI USB-serial bridges.
 - **No BLE mesh or proprietary HTTP bridges** (no Sidus Mesh BLE, Hue, or Elgato HTTP APIs; fixtures must speak Art-Net 4 or E1.31 sACN over LAN/Wi-Fi).
-- **No GUI timeline editor or 44 Hz continuous chase daemon** in v0.2.0 (`--hold` re-sends a static look; it does not fade or chase); no `ArtAddress`/`ArtIpProg`/RDM node config flashing.
-- **Hardware testing disclosure:** Darwin POSIX UDP on `lo0`, `ArtPoll`/`ArtPollReply` discovery (including a node answering with two BindIndex replies), `ArtDmx` & `E1.31` slot delivery and flags (`Preview_Data 0x80`, `Stream_Terminated 0x40`), keep-alive packets and rising sequence numbers on the wire, PTY `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT` and Ctrl-D rollback, atomic `fsync`+`rename` symlink-safe state files, Polar.sh licensing against a stub and a loopback HTTP server, and `luxdmx mcp` stdio JSON-RPC 2.0 are verified by automated tests on loopback only. Broadcast and multicast socket options are covered by a unit test, not by transmitting on a LAN. Physical third-party Art-Net/sACN fixtures have **not** been attached to this host — test live universes with `--dry-run` and `probe` first.
+- **No GUI timeline editor or 44 Hz continuous chase daemon** in v0.2.1 (`--hold` re-sends a static look; it does not fade or chase); no `ArtAddress`/`ArtIpProg`/RDM node config flashing.
+- **Hardware testing disclosure:** Darwin POSIX UDP on `lo0` (and Linux UDP on `lo` in CI), `ArtPoll`/`ArtPollReply` discovery (including a node answering with two BindIndex replies), `ArtDmx` & `E1.31` slot delivery and flags (`Preview_Data 0x80`, `Stream_Terminated 0x40`), keep-alive packets and rising sequence numbers on the wire, PTY `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT` and Ctrl-D rollback, atomic `fsync`+`rename` symlink-safe state files, Polar.sh licensing against a stub and a loopback HTTP server, and `luxdmx mcp` stdio JSON-RPC 2.0 are verified by automated tests on loopback only. Broadcast and multicast socket options are covered by a unit test, not by transmitting on a LAN. Physical third-party Art-Net/sACN fixtures have **not** been attached to this host — test live universes with `--dry-run` and `probe` first.
 
 ## Install & Uninstall
 
 ### Homebrew (Recommended)
+The formula installs the macOS build on Apple Silicon (macOS 14+) and the Linux build on x86_64 (glibc 2.35+).
 ```bash
 brew tap raydeoliveira/tap
 brew install raydeoliveira/tap/luxdmx
 luxdmx --version
 ```
 
-### From Release Tarball
+### From Release Tarball (macOS)
 ```bash
-tar -xzf luxdmx-0.2.0-macos-arm64.tar.gz
-shasum -a 256 -c SHA256SUMS.txt
-install -m 755 luxdmx-0.2.0-macos-arm64/luxdmx /usr/local/bin/luxdmx
+tar -xzf luxdmx-0.2.1-macos-arm64.tar.gz
+shasum -a 256 --ignore-missing -c SHA256SUMS.txt
+install -m 755 luxdmx-0.2.1-macos-arm64/luxdmx /usr/local/bin/luxdmx
 luxdmx --version
 ```
+
+### From Release Tarball (Linux x86_64)
+```bash
+sudo apt-get install -y libcurl4   # Debian and Ubuntu
+curl -fLO https://github.com/raydeoliveira/luxdmx/releases/download/v0.2.1/luxdmx-0.2.1-linux-x86_64.tar.gz
+curl -fLO https://github.com/raydeoliveira/luxdmx/releases/download/v0.2.1/SHA256SUMS.txt
+sha256sum --ignore-missing -c SHA256SUMS.txt
+tar -xzf luxdmx-0.2.1-linux-x86_64.tar.gz
+sudo install -m 0755 luxdmx-0.2.1-linux-x86_64/luxdmx /usr/local/bin/luxdmx
+luxdmx probe --json   # Linux interface names, such as eth0 or lo
+```
+
+To run the MCP server in a container, build the repository's [Dockerfile](https://github.com/raydeoliveira/luxdmx/blob/main/Dockerfile) with `docker build --platform linux/amd64 -t luxdmx .` and start it with `docker run -i --rm luxdmx`. Docker's default bridge network keeps Art-Net and sACN traffic inside the container network; live output to fixtures needs `--network host` on a Linux host.
 
 ### Build From Source (Swift 6, macOS 14+)
 ```bash
@@ -164,10 +179,10 @@ Every command accepts `--json` (before or after the subcommand) and emits `{"sch
 ## Network Use (Commercial Edition)
 
 LuxDMX sends no usage telemetry. The only traffic that leaves the LAN is the Pro license check to `api.polar.sh`:
-- `license activate` sends the key, the organization id and the label `luxdmx-macos` (not the computer name). Re-activating the same key re-validates the existing activation instead of using another seat; activating a different key releases the old one first.
+- `license activate` sends the key, the organization id and the label `luxdmx-macos` (the same label on Linux; never the computer name). Re-activating the same key re-validates the existing activation instead of using another seat; activating a different key releases the old one first.
 - When the last successful check is more than 24 hours old, the next Pro check (a live Pro feature, `license status`, or MCP `license_status`) re-validates the cached key, sending the key, the activation id and the organization id. While Polar.sh is unreachable, each Pro check tries again (5 s timeout).
 - If Polar.sh cannot be reached, Pro keeps working for 14 days after the last successful check. A definitive answer that the key is revoked, disabled or unknown turns Pro off and deletes the local cache.
-- The cache (`$XDG_CONFIG_HOME/luxdmx/license.json`, default `~/.config/luxdmx/license.json`) carries an HMAC tag keyed by this Mac's hardware UUID; a hand-written or copied cache gets no offline grace. This deters casual edits; it is a client-side check, not copy protection.
+- The cache (`$XDG_CONFIG_HOME/luxdmx/license.json`, default `~/.config/luxdmx/license.json`) carries an HMAC tag keyed by this Mac's hardware UUID (on Linux, by `/etc/machine-id`; where neither exists, as in many containers, only the config directory ties it to the host); a hand-written or copied cache gets no offline grace. This deters casual edits; it is a client-side check, not copy protection.
 - The `LUXDMX_EDITION=oss` build has no license code and makes no network calls.
 
 ## License & Support

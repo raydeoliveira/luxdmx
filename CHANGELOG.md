@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1
+
+### Linux x86_64 build
+- `luxdmx-0.2.1-linux-x86_64.tar.gz`, compiled on Ubuntu 22.04 with Swift 6.4.3 and the Swift runtime linked in. It needs glibc 2.35 or newer and libcurl 4 (`libcurl4` on Debian and Ubuntu). Before release, `--version` and an MCP `initialize` + `tools/list` run from the archive in `debian:bookworm-slim` as user `nobody`.
+- Every command is built for Linux, and `--iface` takes Linux interface names such as `eth0` or `lo`. The test suite exercises them over the `lo` loopback interface; as on macOS, nothing has been tested against a physical Art-Net or sACN fixture.
+- The license cache is signed with HMAC-SHA256 from a bundled SHA-256 implementation (CryptoKit is macOS-only) and keyed by `/etc/machine-id` instead of the Mac's hardware UUID. Where neither exists, as in many containers, the cache is tied only to the config directory. The bundled SHA-256 is checked against FIPS 180-4 and RFC 4231 test vectors, and against CryptoKit on macOS.
+
+### Changed
+- Nothing changes on macOS except the version number. The cache key is derived as before, so existing activations stay valid. The confirm prompt is written to file descriptor 2 with `write(2)` instead of `fputs`.
+- The test suite builds and runs on Linux: 73 tests, 1 skipped there (the CryptoKit cross-check). All 73 run on macOS.
+
 ## 0.2.0
 
 Fixes from the adversarial QA review of 0.1.0. Every item below is covered by a test in `Tests/LuxdmxTests`; nothing in this release was tested against a physical Art-Net or sACN fixture.

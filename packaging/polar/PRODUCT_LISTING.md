@@ -46,5 +46,5 @@ Control studio and stage DMX lights over Art-Net 4 and sACN directly from your M
 - **Checkout Link ($29 one-time):** https://buy.polar.sh/polar_cl_Gk5jd6VHJSUwKgvf186L8EyTDH8s4OsNmQOvG491AaB
 - **Polar Product ID:** `1fed2f57-6ec5-40f8-93ae-e883b329caa3`
 - **Polar Benefit — License Keys (`LUXD`):** max `3` activations, perpetual (no expiration)
-- **Polar Benefit — File Downloads:** `luxdmx-0.2.0-macos-arm64.tar.gz`, `luxdmx-0.2.0-macos-arm64.mcpb`, `SHA256SUMS.txt`
+- **Polar Benefit — File Downloads:** `luxdmx-0.2.1-macos-arm64.tar.gz`, `luxdmx-0.2.1-macos-arm64.mcpb`, `SHA256SUMS.txt`
 - **Glama Verified MCP Listing:** https://glama.ai/mcp/servers/raydeoliveira/luxdmx

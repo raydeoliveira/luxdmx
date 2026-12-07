@@ -1,6 +1,6 @@
 # LuxDMX (`luxdmx`)
 
-> Zero-driver macOS LAN lighting CLI and stdio MCP server for Art-Net 4 (UDP 6454) and ANSI E1.31 sACN (UDP 5568) with CIE Planckian/duv color math, Lee/Rosco gels, multi-universe scenes, pre-write snapshots, keep-alive, and timed auto-revert.
+> Zero-driver macOS and Linux LAN lighting CLI and stdio MCP server for Art-Net 4 (UDP 6454) and ANSI E1.31 sACN (UDP 5568) with CIE Planckian/duv color math, Lee/Rosco gels, multi-universe scenes, pre-write snapshots, keep-alive, and timed auto-revert.
 
 ## Capabilities
 - **Discovery & Live Monitor**: `probe` (`ArtPoll` + passive UDP 6454/5568 sniff), bounded `watch` delta monitor, `fixtures` (10 cinema profiles: Aputure, ARRI, Astera, WLED, generic), `gels` (16 Lee/Rosco presets).
@@ -8,7 +8,8 @@
 - **AI-Agent Native**: `--describe` JSON capability manifest, `--json` structured stdout (`schema_version: 1`), exit codes `0..5`/`130`, fail-closed non-TTY guard, and built-in JSON-RPC 2.0 `luxdmx mcp`.
 
 ## Install
-- Homebrew: `brew install raydeoliveira/tap/luxdmx`
+- Homebrew (macOS arm64, Linux x86_64): `brew install raydeoliveira/tap/luxdmx`
+- Linux x86_64 archive (glibc 2.35+, libcurl 4): `luxdmx-0.2.1-linux-x86_64.tar.gz` on the v0.2.1 release, or the repository `Dockerfile` (`luxdmx mcp` as user `nobody`; live output from a container needs host networking).
 - Agent Skill: `SKILL.md` in repository root (`skills.sh` compatible)
 - MCP Manifest: `server.json` (`io.github.raydeoliveira/luxdmx`)
 
