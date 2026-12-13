@@ -1,7 +1,7 @@
 ---
 name: luxdmx
 description: >-
-  Zero-driver macOS LAN lighting CLI and MCP server for Art-Net 4 (UDP 6454) and
+  Zero-driver macOS and Linux LAN lighting CLI and MCP server for Art-Net 4 (UDP 6454) and
   ANSI E1.31 sACN (UDP 5568) with CIE Planckian/duv color math, Lee/Rosco gel presets,
   multi-universe scenes, pre-write snapshots, keep-alive, and timed/signal auto-revert.
   Use when discovering DMX nodes, testing fixture profiles, setting studio lighting
@@ -10,12 +10,13 @@ description: >-
 
 # Skill: LuxDMX (`luxdmx`)
 
-## Install
+## Install (macOS Apple Silicon & Linux x86_64)
 ```bash
 brew install raydeoliveira/tap/luxdmx
 # Or inspect capability manifest directly:
 luxdmx --describe
 ```
+On Linux x86_64 (glibc 2.35+ and libcurl 4), use Linux interface names such as `eth0` or `lo`.
 
 ## Safe LAN Lighting Workflow
 1. Always probe nodes and active universes first (read-only):

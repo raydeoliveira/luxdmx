@@ -1,5 +1,7 @@
 # LuxDMX
 
+[![raydeoliveira/luxdmx MCP server](https://glama.ai/mcp/servers/raydeoliveira/luxdmx/badges/score.svg)](https://glama.ai/mcp/servers/raydeoliveira/luxdmx)
+
 > **Product Hub:** [raymonddeoliveira.com/software#luxdmx](https://www.raymonddeoliveira.com/software#luxdmx) · **Buy LuxDMX Pro ($29):** [Polar Checkout](https://buy.polar.sh/polar_cl_Gk5jd6VHJSUwKgvf186L8EyTDH8s4OsNmQOvG491AaB) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/luxdmx) · **Official MCP Registry:** [io.github.raydeoliveira/luxdmx](https://registry.modelcontextprotocol.io/v0.1/servers?search=raydeoliveira/luxdmx) · **Free Core:** `brew install raydeoliveira/tap/luxdmx`
 
 Zero-driver LAN lighting CLI and stdio MCP server for macOS and Linux that discovers and controls Art-Net 4 (UDP `6454`) and ANSI E1.31 sACN (UDP `5568`) fixtures with CIE Planckian/`duv` color science, Lee/Rosco gel presets, multi-universe scenes, pre-write snapshots, keep-alive during a 15-second confirm window, and auto-revert — in one **1,014 KB** zero-dependency macOS binary, or a ~60 MB Linux `x86_64` build that includes the Swift runtime and needs glibc 2.35+ and libcurl 4.
@@ -11,7 +13,7 @@ brew install raydeoliveira/tap/luxdmx
 luxdmx solve --gel L201 --dim 80 --fixture aputure-600c-rgbww --json
 ```
 
-Computes deterministic CIE xy / DMX slot values for Lee 201 (`CT Blue`) at 80% intensity on an Aputure 600c RGBWW fixture locally with zero UDP packets sent.
+Computes deterministic CIE xy / DMX slot values for Lee 201 (`CT Blue`) at 80% intensity on an Aputure 600c RGBWW fixture locally with zero UDP packets sent. To keep the example handy, star [LuxDMX on GitHub](https://github.com/raydeoliveira/luxdmx).
 
 ## Measured Footprint
 
@@ -53,7 +55,6 @@ Measured on Apple Silicon (`arm64-apple-macos14.0`, Swift 6.4.2):
 ### Homebrew (Recommended)
 The formula installs the macOS build on Apple Silicon (macOS 14+) and the Linux build on x86_64 (glibc 2.35+).
 ```bash
-brew tap raydeoliveira/tap
 brew install raydeoliveira/tap/luxdmx
 luxdmx --version
 ```
