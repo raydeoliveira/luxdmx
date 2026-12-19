@@ -16,7 +16,7 @@ brew install raydeoliveira/tap/luxdmx
 # Or inspect capability manifest directly:
 luxdmx --describe
 ```
-On Linux x86_64 (glibc 2.35+ and libcurl 4), use Linux interface names such as `eth0` or `lo`.
+On Linux x86_64 (glibc 2.35+; libcurl 4 for Pro license checks only), use Linux interface names such as `eth0` or `lo`.
 
 ## Safe LAN Lighting Workflow
 1. Always probe nodes and active universes first (read-only):

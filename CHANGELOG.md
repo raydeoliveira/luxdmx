@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.2
+
+### Linux x86_64 build
+- The binary is 14.9 MB instead of 59.9 MB, and the download 5.4 MB instead of 22.8 MB. 0.2.1 linked all of Foundation and its ICU language data; 0.2.2 links only the smaller FoundationEssentials. Commands, options and JSON fields are the same.
+- libcurl 4 is needed only to activate or check a Pro license. Everything else, `luxdmx mcp` included, runs without it. If it is missing, `license activate` says so and names the package to install.
+- File and JSON errors name the cause, for example `Is a directory` where 0.2.1 printed `The operation could not be completed. (NSCocoaErrorDomain error 256.)`.
+- `restore --all` exits `1` (`IO_FAILURE`) when the state directory path is a file, as it does on macOS. On Linux, 0.2.1 exited `3`.
+
+### Both platforms
+- When standard output cannot be written, the command prints `[IO_FAILURE] Cannot write to standard output: ...` on standard error and exits `1`. On macOS, 0.2.1 crashed with exit code `134`.
+- The license cache format is unchanged, so existing activations stay valid.
+- The test suite has 84 tests. All run on macOS; Linux skips 1, the CryptoKit cross-check.
+
 ## 0.2.1
 
 ### Linux x86_64 build

@@ -1,20 +1,20 @@
 class Luxdmx < Formula
   desc "Control DMX lighting over Art-Net 4 and sACN via CLI or MCP"
   homepage "https://github.com/raydeoliveira/luxdmx"
-  version "0.2.1"
+  version "0.2.2"
   license :cannot_represent
 
   on_macos do
     depends_on arch: :arm64
     depends_on macos: :sonoma
-    url "https://github.com/raydeoliveira/luxdmx/releases/download/v0.2.1/luxdmx-0.2.1-macos-arm64.tar.gz"
-    sha256 "e5181c759b01da70891d337ff7b103fc48edddcaa5e7e7ea2388fe0df162d83f"
+    url "https://github.com/raydeoliveira/luxdmx/releases/download/v0.2.2/luxdmx-0.2.2-macos-arm64.tar.gz"
+    sha256 "0f3ad36c32c556585d15df432ec5d81edff5d770b9583522cce01a815f42f8fe"
   end
 
   on_linux do
     depends_on arch: :x86_64
-    url "https://github.com/raydeoliveira/luxdmx/releases/download/v0.2.1/luxdmx-0.2.1-linux-x86_64.tar.gz"
-    sha256 "6ca7c7164051e5b6ebb3b3387d9c8e751baa0af7df0a55dbac5d609d8a37d59e"
+    url "https://github.com/raydeoliveira/luxdmx/releases/download/v0.2.2/luxdmx-0.2.2-linux-x86_64.tar.gz"
+    sha256 "610966c0b1390592b6a9f2312fc667aef4242d04e201aa7b6f4f2e7babb2ee25"
   end
 
   def install
@@ -23,7 +23,7 @@ class Luxdmx < Formula
   end
 
   test do
-    assert_match "luxdmx 0.2.1", shell_output("#{bin}/luxdmx --version")
+    assert_match "luxdmx 0.2.2", shell_output("#{bin}/luxdmx --version")
     describe_json = shell_output("#{bin}/luxdmx --describe")
     assert_match "\"schema_version\":1", describe_json
     solve_json = shell_output("#{bin}/luxdmx solve --gel L201 --dim 80 --fixture aputure-600c-rgbww --json")

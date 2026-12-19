@@ -4,7 +4,7 @@
 
 > **Product Hub:** [raymonddeoliveira.com/software#luxdmx](https://www.raymonddeoliveira.com/software#luxdmx) · **Buy LuxDMX Pro ($29):** [Polar Checkout](https://buy.polar.sh/polar_cl_Gk5jd6VHJSUwKgvf186L8EyTDH8s4OsNmQOvG491AaB) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/luxdmx) · **Official MCP Registry:** [io.github.raydeoliveira/luxdmx](https://registry.modelcontextprotocol.io/v0.1/servers?search=raydeoliveira/luxdmx) · **Free Core:** `brew install raydeoliveira/tap/luxdmx`
 
-Zero-driver LAN lighting CLI and stdio MCP server for macOS and Linux that discovers and controls Art-Net 4 (UDP `6454`) and ANSI E1.31 sACN (UDP `5568`) fixtures with CIE Planckian/`duv` color science, Lee/Rosco gel presets, multi-universe scenes, pre-write snapshots, keep-alive during a 15-second confirm window, and auto-revert — in one **1,014 KB** zero-dependency macOS binary, or a ~60 MB Linux `x86_64` build that includes the Swift runtime and needs glibc 2.35+ and libcurl 4.
+Zero-driver LAN lighting CLI and stdio MCP server for macOS and Linux that discovers and controls Art-Net 4 (UDP `6454`) and ANSI E1.31 sACN (UDP `5568`) fixtures with CIE Planckian/`duv` color science, Lee/Rosco gel presets, multi-universe scenes, pre-write snapshots, keep-alive during a 15-second confirm window, and auto-revert — in one **1,019 KB** zero-dependency macOS binary, or one 14.9 MB Linux `x86_64` binary that includes the Swift runtime and needs glibc 2.35+.
 
 ## Try Free Without Lighting Hardware
 
@@ -21,12 +21,12 @@ Measured on Apple Silicon (`arm64-apple-macos14.0`, Swift 6.4.2):
 
 | Metric | Measured Value |
 |---|---|
-| Stripped binary (`arm64`, commercial) | `1,038,320 bytes` (`1,014 KB`; 0.2.0 was `1,038,512 bytes`) |
-| Compressed release tarball | `408,063 bytes` (`398 KB`, binary + docs + MCP manifest) |
-| Linux `x86_64` binary (Ubuntu 22.04 CI build, Swift runtime linked in) | `59,891,448 bytes`; needs glibc 2.35+ and libcurl 4 |
-| External runtime dependencies | macOS: `0` (Swift stdlib, Foundation, CryptoKit, Darwin BSD sockets; all ship with macOS). Linux: libcurl 4 and the C/C++ runtime |
-| `--version` latency (0.2.1; 3 rounds of 15 subprocess runs at load average 10) | median `6.18`, `6.16` and `6.28 ms` per round |
-| Automated test suite (73 tests, 13 XCTest classes) | `10.32 s` commercial, `10.58 s` OSS on macOS (UDP loopback, PTY `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT`, stubbed Polar HTTP, MCP stdio); the same 73 run in Linux CI, 1 skipped there |
+| Stripped binary (`arm64`, commercial) | `1,043,728 bytes` (`1,019 KB`; 0.2.1 was `1,038,320 bytes`) |
+| Compressed release tarballs (binary + docs + MCP manifest) | macOS `400 KB`, Linux `5.4 MB` |
+| Linux `x86_64` binary (Ubuntu 22.04 CI build, Swift runtime linked in) | `14,913,624 bytes` (0.2.1 was `59,891,448 bytes`); needs glibc 2.35+ |
+| External runtime dependencies | macOS: `0` (Swift stdlib, Foundation, CryptoKit, Darwin BSD sockets; all ship with macOS). Linux: the C/C++ runtime, plus libcurl 4 for Pro license checks only |
+| `--version` latency (0.2.2; 3 rounds of 15 subprocess runs at load average 16) | median `5.64`, `5.39` and `5.52 ms` per round |
+| Automated test suite (84 tests, 15 XCTest classes) | `7.92 s` commercial, `7.90 s` OSS on macOS (UDP loopback, PTY `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT`, stubbed Polar HTTP, MCP stdio); the same 84 run in Linux CI, 1 skipped there |
 
 ## What It Does / What It Does Not Do
 
@@ -47,7 +47,7 @@ Measured on Apple Silicon (`arm64-apple-macos14.0`, Swift 6.4.2):
 **Explicit Non-Goals & Current Verification Limits:**
 - **Release binaries for macOS Apple Silicon (`arm64`, macOS 14+) and Linux `x86_64` (glibc 2.35+).** Zero kernel extensions, DriverKit drivers, `libusb`, or FTDI USB-serial bridges.
 - **No BLE mesh or proprietary HTTP bridges** (no Sidus Mesh BLE, Hue, or Elgato HTTP APIs; fixtures must speak Art-Net 4 or E1.31 sACN over LAN/Wi-Fi).
-- **No GUI timeline editor or 44 Hz continuous chase daemon** in v0.2.1 (`--hold` re-sends a static look; it does not fade or chase); no `ArtAddress`/`ArtIpProg`/RDM node config flashing.
+- **No GUI timeline editor or 44 Hz continuous chase daemon** in v0.2.2 (`--hold` re-sends a static look; it does not fade or chase); no `ArtAddress`/`ArtIpProg`/RDM node config flashing.
 - **Hardware testing disclosure:** Darwin POSIX UDP on `lo0` (and Linux UDP on `lo` in CI), `ArtPoll`/`ArtPollReply` discovery (including a node answering with two BindIndex replies), `ArtDmx` & `E1.31` slot delivery and flags (`Preview_Data 0x80`, `Stream_Terminated 0x40`), keep-alive packets and rising sequence numbers on the wire, PTY `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT` and Ctrl-D rollback, atomic `fsync`+`rename` symlink-safe state files, Polar.sh licensing against a stub and a loopback HTTP server, and `luxdmx mcp` stdio JSON-RPC 2.0 are verified by automated tests on loopback only. Broadcast and multicast socket options are covered by a unit test, not by transmitting on a LAN. Physical third-party Art-Net/sACN fixtures have **not** been attached to this host — test live universes with `--dry-run` and `probe` first.
 
 ## Install & Uninstall
@@ -61,22 +61,23 @@ luxdmx --version
 
 ### From Release Tarball (macOS)
 ```bash
-tar -xzf luxdmx-0.2.1-macos-arm64.tar.gz
+tar -xzf luxdmx-0.2.2-macos-arm64.tar.gz
 shasum -a 256 --ignore-missing -c SHA256SUMS.txt
-install -m 755 luxdmx-0.2.1-macos-arm64/luxdmx /usr/local/bin/luxdmx
+install -m 755 luxdmx-0.2.2-macos-arm64/luxdmx /usr/local/bin/luxdmx
 luxdmx --version
 ```
 
 ### From Release Tarball (Linux x86_64)
 ```bash
-sudo apt-get install -y libcurl4   # Debian and Ubuntu
-curl -fLO https://github.com/raydeoliveira/luxdmx/releases/download/v0.2.1/luxdmx-0.2.1-linux-x86_64.tar.gz
-curl -fLO https://github.com/raydeoliveira/luxdmx/releases/download/v0.2.1/SHA256SUMS.txt
+curl -fLO https://github.com/raydeoliveira/luxdmx/releases/download/v0.2.2/luxdmx-0.2.2-linux-x86_64.tar.gz
+curl -fLO https://github.com/raydeoliveira/luxdmx/releases/download/v0.2.2/SHA256SUMS.txt
 sha256sum --ignore-missing -c SHA256SUMS.txt
-tar -xzf luxdmx-0.2.1-linux-x86_64.tar.gz
-sudo install -m 0755 luxdmx-0.2.1-linux-x86_64/luxdmx /usr/local/bin/luxdmx
+tar -xzf luxdmx-0.2.2-linux-x86_64.tar.gz
+sudo install -m 0755 luxdmx-0.2.2-linux-x86_64/luxdmx /usr/local/bin/luxdmx
 luxdmx probe --json   # Linux interface names, such as eth0 or lo
 ```
+
+Activating or checking a Pro license on Linux also needs libcurl 4 and CA certificates (`sudo apt-get install -y libcurl4 ca-certificates` on Debian and Ubuntu). Everything else runs without them.
 
 To run the MCP server in a container, build the repository's [Dockerfile](https://github.com/raydeoliveira/luxdmx/blob/main/Dockerfile) with `docker build --platform linux/amd64 -t luxdmx .` and start it with `docker run -i --rm luxdmx`. Docker's default bridge network keeps Art-Net and sACN traffic inside the container network; live output to fixtures needs `--network host` on a Linux host.
 
