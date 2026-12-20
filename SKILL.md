@@ -18,8 +18,20 @@ luxdmx --describe
 ```
 On Linux x86_64 (glibc 2.35+; libcurl 4 for Pro license checks only), use Linux interface names such as `eth0` or `lo`.
 
+## Preview a scene offline
+
+Download [scene.json](https://github.com/raydeoliveira/luxdmx/blob/main/examples/scene.json) and work in its folder. The sample targets loopback. Use `lo0` on macOS or `lo` on Linux.
+
+```sh
+luxdmx scene --file scene.json --dry-run --sniff-ms 0 --iface lo0 --json
+```
+
+For MCP, pass the sample’s `name` and `cues` to `apply_scene` with `dry_run: true`, `sniff_ms: 0` and the same `iface`. Check that `applied` is false. With an `assumed_zero` baseline, the two cues show six changes. Art-Net channels 510–512 become 204, 16, 12. The sACN values on channels 1–3 are 64, 128, 255.
+
+Stop after the preview. Live output needs explicit approval for the target, universes and values. Recheck the live baseline before any write.
+
 ## Safe LAN Lighting Workflow
-1. Always probe nodes and active universes first (read-only):
+1. Before live output, probe the network. This sends an ArtPoll discovery packet. Skip discovery for the offline example.
    ```bash
    luxdmx probe --json
    luxdmx fixtures --json
@@ -33,7 +45,11 @@ On Linux x86_64 (glibc 2.35+; libcurl 4 for Pro license checks only), use Linux 
 3. Apply with an automatic pre-write snapshot. Interactively, the look is re-sent while the 15 s `[Y/n]` prompt waits and is reverted unless confirmed. With `--yes` (needed in non-interactive agent calls) there is no confirm window and no auto-revert; add `--hold <s>` to keep re-sending the look for that long:
    ```bash
    luxdmx apply --proto sacn --universe 1 --channels 1=255,2=128 --confirm-timeout 15 --json
-   # Non-interactive write, kept alive for 30 s:
+   ```
+
+   For approved non-interactive output, this alternative keeps sending for 30 seconds.
+
+   ```bash
    luxdmx apply --proto sacn --universe 1 --channels 1=255,2=128 --yes --hold 30 --json
    ```
    Check `baseline_source` in the result: `assumed_zero` means nothing was sniffed and nothing was sent from this state dir before, so every other channel of the universe was written as 0.

@@ -1,0 +1,20 @@
+{
+  "name": "WLED RGB",
+  "cues": [
+    {
+      "protocol": "artnet",
+      "universe": 0,
+      "fixture": "wled-rgb-3ch",
+      "start_channel": 510,
+      "gel": "R26",
+      "dim": 80,
+      "target_ip": "127.0.0.1"
+    },
+    {
+      "protocol": "sacn",
+      "universe": 2,
+      "channels": "1=64,2=128,3=255",
+      "target_ip": "127.0.0.1"
+    }
+  ]
+}

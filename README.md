@@ -1,19 +1,109 @@
 # LuxDMX
 
+LuxDMX shows which DMX channels a lighting scene would change before you send it over Art-Net or sACN. Run the free preview from the CLI or an MCP client on an Apple Silicon Mac or x86_64 Linux.
+
 [![raydeoliveira/luxdmx MCP server](https://glama.ai/mcp/servers/raydeoliveira/luxdmx/badges/score.svg)](https://glama.ai/mcp/servers/raydeoliveira/luxdmx)
 
 > **Product Hub:** [raymonddeoliveira.com/software#luxdmx](https://www.raymonddeoliveira.com/software#luxdmx) · **Buy LuxDMX Pro ($29):** [Polar Checkout](https://buy.polar.sh/polar_cl_Gk5jd6VHJSUwKgvf186L8EyTDH8s4OsNmQOvG491AaB) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/luxdmx) · **Official MCP Registry:** [io.github.raydeoliveira/luxdmx](https://registry.modelcontextprotocol.io/v0.1/servers?search=raydeoliveira/luxdmx) · **Free Core:** `brew install raydeoliveira/tap/luxdmx`
 
-Zero-driver LAN lighting CLI and stdio MCP server for macOS and Linux that discovers and controls Art-Net 4 (UDP `6454`) and ANSI E1.31 sACN (UDP `5568`) fixtures with CIE Planckian/`duv` color science, Lee/Rosco gel presets, multi-universe scenes, pre-write snapshots, keep-alive during a 15-second confirm window, and auto-revert — in one **1,019 KB** zero-dependency macOS binary, or one 14.9 MB Linux `x86_64` binary that includes the Swift runtime and needs glibc 2.35+.
+## Preview a WLED scene without lights
 
-## Try Free Without Lighting Hardware
+A three-channel RGB light fits at DMX address 510. Move it to 511 and the blue channel falls outside the 512 slots in the universe. Try both addresses without a lighting controller.
 
-```bash
+```sh
 brew install raydeoliveira/tap/luxdmx
-luxdmx solve --gel L201 --dim 80 --fixture aputure-600c-rgbww --json
+luxdmx solve --fixture wled-rgb-3ch --start-channel 510 --gel R26 --dim 80 --json
 ```
 
-Computes deterministic CIE xy / DMX slot values for Lee 201 (`CT Blue`) at 80% intensity on an Aputure 600c RGBWW fixture locally with zero UDP packets sent. To keep the example handy, star [LuxDMX on GitHub](https://github.com/raydeoliveira/luxdmx).
+The WLED RGB profile puts red at 510, green at 511 and blue at 512. The R26 gel at 80% gives **204, 16, 12**. Try `--start-channel 511` to see `INVALID_USAGE` and exit code 2.
+
+### Try Art-Net and sACN together
+
+Save [scene.json](examples/scene.json) with **Download raw file** and run this command in the same folder. Use `lo0` on macOS or replace it with `lo` on Linux.
+
+```sh
+luxdmx scene --file scene.json --dry-run --sniff-ms 0 --iface lo0 --json
+```
+
+Both cues point to `127.0.0.1`. Keep `--dry-run` in the command. It sends no packets and saves no snapshots. With listening disabled and no previous frame, LuxDMX compares each channel against zero (`assumed_zero`). If you have a saved frame, the differences may vary.
+
+| Protocol | Universe on the wire | Channels | Planned values |
+|---|---:|---|---|
+| Art-Net 4 | 0 | 510–512 | 204, 16, 12 |
+| sACN | 2 | 1–3 | 64, 128, 255 |
+
+Look for `data.applied` set to `false`. Omit `--json` for the short report.
+
+```text
+[DRY-RUN SCENE] WLED RGB: 2 universe(s) applied=false confirmed=false
+```
+
+Why skip sACN universe 1? LuxDMX maps it to the same universe as Art-Net 0. Change the second cue from 2 to 1 and the preview catches the duplicate. Live multi-universe output requires Pro ($29).
+
+<details>
+<summary>Español · Vista previa de una tira LED</summary>
+
+Prueba una tira LED RGB con WLED sin enviar datos. Guarda [scene.json](examples/scene.json) y ejecuta el comando de vista previa en esa carpeta. Los canales 510, 511 y 512 reciben los valores previstos 204, 16 y 12. Comprueba que `applied` sea `false`.
+
+macOS `lo0` · Linux `lo`
+
+```sh
+luxdmx scene --file scene.json --dry-run --sniff-ms 0 --iface lo0 --json
+```
+
+</details>
+
+<details>
+<summary>Português do Brasil · Simular uma fita de LED</summary>
+
+Para simular uma fita de LED RGB com WLED, salve [scene.json](examples/scene.json) e execute a prévia na mesma pasta. Os valores previstos para os canais 510, 511 e 512 são 204, 16 e 12. Confira se `applied` está como `false`.
+
+macOS `lo0` · Linux `lo`
+
+```sh
+luxdmx scene --file scene.json --dry-run --sniff-ms 0 --iface lo0 --json
+```
+
+</details>
+
+<details>
+<summary>Français · Prévisualiser un ruban LED</summary>
+
+Pour simuler un ruban LED RVB avec WLED, enregistrez [scene.json](examples/scene.json) puis lancez la commande de prévisualisation dans le même dossier. Les canaux 510 à 512 correspondent aux valeurs 204, 16 et 12. Vérifiez que `applied` vaut `false`.
+
+macOS `lo0` · Linux `lo`
+
+```sh
+luxdmx scene --file scene.json --dry-run --sniff-ms 0 --iface lo0 --json
+```
+
+</details>
+
+<details>
+<summary>العربية · معاينة شريط إضاءة</summary>
+
+لمعاينة شريط إضاءة RGB مع WLED، احفظ ملف [scene.json](examples/scene.json) وشغّل أمر المعاينة في المجلد نفسه. القيم المتوقعة للقنوات 510 و511 و512 هي 204 و16 و12 على الترتيب. تأكد من أن قيمة `applied` هي `false`.
+
+macOS `lo0` · Linux `lo`
+
+```sh
+luxdmx scene --file scene.json --dry-run --sniff-ms 0 --iface lo0 --json
+```
+
+</details>
+
+<details>
+<summary>简体中文 · 预览灯带通道值</summary>
+
+要预览 WLED 灯带的 RGB 通道值，请保存 [scene.json](examples/scene.json)，在同一目录下运行预览命令。第 510、511、512 通道的预期值依次为 204、16、12。请确认 `applied` 为 `false`。
+
+macOS `lo0` · Linux `lo`
+
+```sh
+luxdmx scene --file scene.json --dry-run --sniff-ms 0 --iface lo0 --json
+```
+
+</details>
 
 ## Measured Footprint
 
@@ -131,27 +221,34 @@ npx skills add raydeoliveira/luxdmx
 ```
 
 ```bash
-# Preview slot diff without sending packets or touching snapshots (Free):
+# Free preview of a single universe
 luxdmx apply --proto sacn --universe 1 --cct 4600 --dim 50 --dry-run --json
-
-# Live single-universe write; the look is re-sent while the 15 s [Y/n] prompt waits, then kept or reverted (Free):
-luxdmx apply --proto sacn --universe 1 --channels 1=255,2=128 --confirm-timeout 15 --json
-
-# Non-interactive write that keeps the look alive for 60 s (no auto-revert with --yes):
-luxdmx apply --proto sacn --universe 1 --channels 1=255,2=128 --yes --hold 60 --json
-
-# Snapshot replay + E1.31 Stream_Terminated cleanup, on the interface the snapshot was taken on (Free):
-luxdmx restore --universe 0 --terminate-sacn --json
-
-# Activate Pro license via Polar.sh (see "Network use" below):
-luxdmx license activate --key <YOUR_POLAR_KEY>
-
-# Run a multi-universe scene (Pro):
-luxdmx scene --file scene.json --yes --json
-
-# Start stdio JSON-RPC 2.0 MCP server for Claude Code, Codex, Cursor, or Antigravity:
-luxdmx mcp
 ```
+
+For a [two-universe preview](#try-art-net-and-sacn-together), download [scene.json](examples/scene.json). Start the local MCP server with `luxdmx mcp`.
+
+### Live output and recovery
+
+Check the interface, universe and existing channel values before sending a cue. Run only the command you intend to use.
+
+```bash
+# Interactive output with a 15-second confirmation window
+luxdmx apply --proto sacn --universe 1 --channels 1=255,2=128 --confirm-timeout 15 --json
+```
+
+The non-interactive alternative sends the same values for 60 seconds. **`--yes` skips confirmation and auto-revert.**
+
+```bash
+luxdmx apply --proto sacn --universe 1 --channels 1=255,2=128 --yes --hold 60 --json
+```
+
+To restore the saved frame on the original interface and end the sACN stream, use canonical universe 0 for sACN universe 1.
+
+```bash
+luxdmx restore --universe 0 --terminate-sacn --json
+```
+
+Activate Pro with `luxdmx license activate --key <YOUR_POLAR_KEY>`. See [network use](#network-use-commercial-edition).
 
 ## Safety & Rollback
 
