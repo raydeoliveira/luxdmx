@@ -4,7 +4,7 @@ LuxDMX shows which DMX channels a lighting scene would change before you send it
 
 [![raydeoliveira/luxdmx MCP server](https://glama.ai/mcp/servers/raydeoliveira/luxdmx/badges/score.svg)](https://glama.ai/mcp/servers/raydeoliveira/luxdmx)
 
-> **Product Hub:** [raymonddeoliveira.com/software#luxdmx](https://www.raymonddeoliveira.com/software#luxdmx) · **Buy LuxDMX Pro ($29):** [Polar Checkout](https://buy.polar.sh/polar_cl_Gk5jd6VHJSUwKgvf186L8EyTDH8s4OsNmQOvG491AaB) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/luxdmx) · **Official MCP Registry:** [io.github.raydeoliveira/luxdmx](https://registry.modelcontextprotocol.io/v0.1/servers?search=raydeoliveira/luxdmx) · **Free Core:** `brew install raydeoliveira/tap/luxdmx`
+> **Product Hub:** [raymonddeoliveira.com/software#luxdmx](https://www.raymonddeoliveira.com/software#luxdmx) · **Buy LuxDMX Pro ($29):** [Polar Checkout](https://buy.polar.sh/polar_cl_Gk5jd6VHJSUwKgvf186L8EyTDH8s4OsNmQOvG491AaB?utm_source=github&utm_medium=listing&utm_campaign=luxdmx&utm_content=readme&utm_term=en) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/luxdmx) · **Official MCP Registry:** [io.github.raydeoliveira/luxdmx](https://registry.modelcontextprotocol.io/v0.1/servers?search=raydeoliveira/luxdmx) · **Free Core:** `brew install raydeoliveira/tap/luxdmx`
 
 ## Preview a WLED scene without lights
 
@@ -38,7 +38,7 @@ Look for `data.applied` set to `false`. Omit `--json` for the short report.
 [DRY-RUN SCENE] WLED RGB: 2 universe(s) applied=false confirmed=false
 ```
 
-Why skip sACN universe 1? LuxDMX maps it to the same universe as Art-Net 0. Change the second cue from 2 to 1 and the preview catches the duplicate. Use the free preview to check both cues. To send this scene to both universes, get [LuxDMX Pro ($29 once)](https://buy.polar.sh/polar_cl_Gk5jd6VHJSUwKgvf186L8EyTDH8s4OsNmQOvG491AaB).
+Why skip sACN universe 1? LuxDMX maps it to the same universe as Art-Net 0. Change the second cue from 2 to 1 and the preview catches the duplicate. Use the free preview to check both cues. To send this scene to both universes, get [LuxDMX Pro ($29 once)](https://buy.polar.sh/polar_cl_Gk5jd6VHJSUwKgvf186L8EyTDH8s4OsNmQOvG491AaB?utm_source=github&utm_medium=listing&utm_campaign=luxdmx&utm_content=readme&utm_term=en).
 
 <details>
 <summary>Español · Vista previa de una tira LED</summary>
@@ -286,7 +286,7 @@ LuxDMX sends no usage telemetry. The only traffic that leaves the LAN is the Pro
 
 ## License & Support
 
-- Commercial binary distribution is licensed under [LICENSE](COMMERCIAL_LICENSE.md) (Free Core + `$29` one-time Perpetual Pro license via [Polar.sh](https://buy.polar.sh/polar_cl_Gk5jd6VHJSUwKgvf186L8EyTDH8s4OsNmQOvG491AaB), valid for up to 3 personal Macs; works offline for up to 14 days between license checks, as described above).
+- Commercial binary distribution is licensed under [LICENSE](COMMERCIAL_LICENSE.md) (Free Core + `$29` one-time Perpetual Pro license via [Polar.sh](https://buy.polar.sh/polar_cl_Gk5jd6VHJSUwKgvf186L8EyTDH8s4OsNmQOvG491AaB?utm_source=github&utm_medium=listing&utm_campaign=luxdmx&utm_content=readme&utm_term=en), valid for up to 3 personal Macs; works offline for up to 14 days between license checks, as described above).
 - Security & vulnerability disclosure: [SECURITY.md](SECURITY.md).
 - AI Agent integration docs: [SKILL.md](SKILL.md) and [server.json](server.json).
 
