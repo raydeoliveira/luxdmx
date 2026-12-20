@@ -38,7 +38,7 @@ Look for `data.applied` set to `false`. Omit `--json` for the short report.
 [DRY-RUN SCENE] WLED RGB: 2 universe(s) applied=false confirmed=false
 ```
 
-Why skip sACN universe 1? LuxDMX maps it to the same universe as Art-Net 0. Change the second cue from 2 to 1 and the preview catches the duplicate. Live multi-universe output requires Pro ($29).
+Why skip sACN universe 1? LuxDMX maps it to the same universe as Art-Net 0. Change the second cue from 2 to 1 and the preview catches the duplicate. Use the free preview to check both cues. To send this scene to both universes, get [LuxDMX Pro ($29 once)](https://buy.polar.sh/polar_cl_Gk5jd6VHJSUwKgvf186L8EyTDH8s4OsNmQOvG491AaB).
 
 <details>
 <summary>Español · Vista previa de una tira LED</summary>
