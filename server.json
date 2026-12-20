@@ -3,7 +3,7 @@
   "name": "io.github.raydeoliveira/luxdmx",
   "title": "LuxDMX",
   "description": "Zero-driver Art-Net 4 & E1.31 sACN LAN lighting CLI and MCP server with snapshots & rollback.",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "websiteUrl": "https://github.com/raydeoliveira/luxdmx",
   "repository": {
     "url": "https://github.com/raydeoliveira/luxdmx",
@@ -12,9 +12,9 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/raydeoliveira/luxdmx/releases/download/v0.2.2/luxdmx-0.2.2-macos-arm64.mcpb",
-      "version": "0.2.2",
-      "fileSha256": "d941a3d0669839e7953087e0857fff2f23293a2ce1737817ef9fd935bfa78c25",
+      "identifier": "https://github.com/raydeoliveira/luxdmx/releases/download/v0.2.3/luxdmx-0.2.3-macos-arm64.mcpb",
+      "version": "0.2.3",
+      "fileSha256": "b6e01e9c49ec63708cc64e97881efbd73d5fb5128c36592607c1a293553e50d5",
       "transport": {
         "type": "stdio"
       },

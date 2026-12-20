@@ -151,19 +151,19 @@ luxdmx --version
 
 ### From Release Tarball (macOS)
 ```bash
-tar -xzf luxdmx-0.2.2-macos-arm64.tar.gz
+tar -xzf luxdmx-0.2.3-macos-arm64.tar.gz
 shasum -a 256 --ignore-missing -c SHA256SUMS.txt
-install -m 755 luxdmx-0.2.2-macos-arm64/luxdmx /usr/local/bin/luxdmx
+install -m 755 luxdmx-0.2.3-macos-arm64/luxdmx /usr/local/bin/luxdmx
 luxdmx --version
 ```
 
 ### From Release Tarball (Linux x86_64)
 ```bash
-curl -fLO https://github.com/raydeoliveira/luxdmx/releases/download/v0.2.2/luxdmx-0.2.2-linux-x86_64.tar.gz
-curl -fLO https://github.com/raydeoliveira/luxdmx/releases/download/v0.2.2/SHA256SUMS.txt
+curl -fLO https://github.com/raydeoliveira/luxdmx/releases/download/v0.2.3/luxdmx-0.2.3-linux-x86_64.tar.gz
+curl -fLO https://github.com/raydeoliveira/luxdmx/releases/download/v0.2.3/SHA256SUMS.txt
 sha256sum --ignore-missing -c SHA256SUMS.txt
-tar -xzf luxdmx-0.2.2-linux-x86_64.tar.gz
-sudo install -m 0755 luxdmx-0.2.2-linux-x86_64/luxdmx /usr/local/bin/luxdmx
+tar -xzf luxdmx-0.2.3-linux-x86_64.tar.gz
+sudo install -m 0755 luxdmx-0.2.3-linux-x86_64/luxdmx /usr/local/bin/luxdmx
 luxdmx probe --json   # Linux interface names, such as eth0 or lo
 ```
 

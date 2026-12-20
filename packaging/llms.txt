@@ -9,7 +9,7 @@
 
 ## Install
 - Homebrew (macOS arm64, Linux x86_64): `brew install raydeoliveira/tap/luxdmx`
-- Linux x86_64 archive (glibc 2.35+; libcurl 4 for Pro license checks only): `luxdmx-0.2.2-linux-x86_64.tar.gz` on the v0.2.2 release, or the repository `Dockerfile` (`luxdmx mcp` as user `nobody`; live output from a container needs host networking).
+- Linux x86_64 archive (glibc 2.35+; libcurl 4 for Pro license checks only): `luxdmx-0.2.3-linux-x86_64.tar.gz` on the v0.2.3 release, or the repository `Dockerfile` (`luxdmx mcp` as user `nobody`; live output from a container needs host networking).
 - Agent Skill: `SKILL.md` in repository root (`skills.sh` compatible)
 - MCP Manifest: `server.json` (`io.github.raydeoliveira/luxdmx`)
 

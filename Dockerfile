@@ -1,6 +1,6 @@
 FROM debian:bookworm-slim
-ARG LUXDMX_VERSION=0.2.2
-ARG LUXDMX_LINUX_SHA256=610966c0b1390592b6a9f2312fc667aef4242d04e201aa7b6f4f2e7babb2ee25
+ARG LUXDMX_VERSION=0.2.3
+ARG LUXDMX_LINUX_SHA256=8793d492c91b63fec225f6a53cfbc52623e4bf128146a99df1e9299406423b03
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl libcurl4 \
     && curl -fsSL "https://github.com/raydeoliveira/luxdmx/releases/download/v${LUXDMX_VERSION}/luxdmx-${LUXDMX_VERSION}-linux-x86_64.tar.gz" -o /tmp/luxdmx.tar.gz \
