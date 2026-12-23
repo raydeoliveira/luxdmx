@@ -116,7 +116,7 @@ Measured on Apple Silicon (`arm64-apple-macos14.0`, Swift 6.4.2):
 | Linux `x86_64` binary (Ubuntu 22.04 CI build, Swift runtime linked in) | `14,913,624 bytes` (0.2.1 was `59,891,448 bytes`); needs glibc 2.35+ |
 | External runtime dependencies | macOS: `0` (Swift stdlib, Foundation, CryptoKit, Darwin BSD sockets; all ship with macOS). Linux: the C/C++ runtime, plus libcurl 4 for Pro license checks only |
 | `--version` latency (0.2.2; 3 rounds of 15 subprocess runs at load average 16) | median `5.64`, `5.39` and `5.52 ms` per round |
-| Automated test suite (84 tests, 15 XCTest classes) | `7.92 s` commercial, `7.90 s` OSS on macOS (UDP loopback, PTY `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT`, stubbed Polar HTTP, MCP stdio); the same 84 run in Linux CI, 1 skipped there |
+| Automated test suite (84 tests, 15 XCTest classes) | `7.92 s` on macOS (UDP loopback, PTY `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT`, stubbed Polar HTTP, MCP stdio); the same 84 run in Linux CI, 1 skipped there |
 
 ## What It Does / What It Does Not Do
 
@@ -170,17 +170,6 @@ luxdmx probe --json   # Linux interface names, such as eth0 or lo
 Activating or checking a Pro license on Linux also needs libcurl 4 and CA certificates (`sudo apt-get install -y libcurl4 ca-certificates` on Debian and Ubuntu). Everything else runs without them.
 
 To run the MCP server in a container, build the repository's [Dockerfile](https://github.com/raydeoliveira/luxdmx/blob/main/Dockerfile) with `docker build --platform linux/amd64 -t luxdmx .` and start it with `docker run -i --rm luxdmx`. Docker's default bridge network keeps Art-Net and sACN traffic inside the container network; live output to fixtures needs `--network host` on a Linux host.
-
-### Build From Source (Swift 6, macOS 14+)
-```bash
-# Commercial build (Free Core + Polar.sh Pro activation):
-swift build -c release
-swift test
-
-# Open-Source Edition build (all features unlocked, no license code, no network calls):
-LUXDMX_EDITION=oss swift build -c release
-LUXDMX_EDITION=oss swift test
-```
 
 ### Uninstall
 ```bash
@@ -248,7 +237,7 @@ To restore the saved frame on the original interface and end the sACN stream, us
 luxdmx restore --universe 0 --terminate-sacn --json
 ```
 
-Activate Pro with `luxdmx license activate --key <YOUR_POLAR_KEY>`. See [network use](#network-use-commercial-edition).
+Activate Pro with `luxdmx license activate --key <YOUR_POLAR_KEY>`. See [network use](#network-use).
 
 ## Safety & Rollback
 
@@ -272,17 +261,16 @@ Every command accepts `--json` (before or after the subcommand) and emits `{"sch
 | `2` | Invalid CLI usage, universe/channel/CCT bounds, or missing `--yes` on non-TTY |
 | `3` | No reachable interface, sACN priority conflict, or missing snapshot |
 | `4` | Local Network permission denied (`EACCES`/`EPERM`) or symlink rejected |
-| `5` | Pro license required or invalid/expired Polar.sh key (omitted in `LUXDMX_EDITION=oss`) |
+| `5` | Pro license required or invalid/expired Polar.sh key |
 | `130` | Interrupted by `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT`. `error.code` is `INTERRUPTED_AFTER_ROLLBACK` when the baseline was re-sent, `INTERRUPTED` when it was not (for example during `--hold`, which leaves the look in place) |
 
-## Network Use (Commercial Edition)
+## Network Use
 
 LuxDMX sends no usage telemetry. The only traffic that leaves the LAN is the Pro license check to `api.polar.sh`:
 - `license activate` sends the key, the organization id and the label `luxdmx-macos` (the same label on Linux; never the computer name). Re-activating the same key re-validates the existing activation instead of using another seat; activating a different key releases the old one first.
 - When the last successful check is more than 24 hours old, the next Pro check (a live Pro feature, `license status`, or MCP `license_status`) re-validates the cached key, sending the key, the activation id and the organization id. While Polar.sh is unreachable, each Pro check tries again (5 s timeout).
 - If Polar.sh cannot be reached, Pro keeps working for 14 days after the last successful check. A definitive answer that the key is revoked, disabled or unknown turns Pro off and deletes the local cache.
 - The cache (`$XDG_CONFIG_HOME/luxdmx/license.json`, default `~/.config/luxdmx/license.json`) carries an HMAC tag keyed by this Mac's hardware UUID (on Linux, by `/etc/machine-id`; where neither exists, as in many containers, only the config directory ties it to the host); a hand-written or copied cache gets no offline grace. This deters casual edits; it is a client-side check, not copy protection.
-- The `LUXDMX_EDITION=oss` build has no license code and makes no network calls.
 
 ## License & Support
 
