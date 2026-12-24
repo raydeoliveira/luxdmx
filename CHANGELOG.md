@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- The command checks that your Polar key belongs to LuxDMX before it asks for a device seat. The free commands still work without a key.
+
 ## 0.2.2
 
 ### Linux x86_64 build
